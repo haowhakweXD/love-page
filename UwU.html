@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corazón I Love You</title>
+
+<style>
+body {
+    margin: 0;
+    background: #000;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+// tamaño pantalla
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+let angle = 0;
+
+const NUM_STEPS = 100;
+const SCALE = 12;
+const TEXT = "I love you";
+
+// forma del corazón
+function heartX(t) {
+    return 16 * Math.pow(Math.sin(t), 3);
+}
+
+function heartY(t) {
+    return (
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+    );
+}
+
+function draw() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    ctx.font = "bold 12px Arial";
+    ctx.fillStyle = "red";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let i = 0; i < NUM_STEPS; i++) {
+
+        let t =
+        (i / NUM_STEPS) * Math.PI * 2;
+
+        // rotación
+        let x =
+        heartX(t + angle) * SCALE;
+
+        let y =
+        -heartY(t + angle) * SCALE;
+
+        ctx.fillText(
+            TEXT,
+            cx + x,
+            cy + y
+        );
+    }
+
+    angle += 0.01;
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+
+// Corazones al hacer click
+document.addEventListener("click", function(e){
+
+    for(let i = 0; i < 12; i++){
+
+        let heart = document.createElement("div");
+
+        heart.innerHTML = "❤";
+
+        heart.style.position = "absolute";
+        heart.style.left = e.clientX + "px";
+        heart.style.top = e.clientY + "px";
+
+        heart.style.color = "dark red";
+        heart.style.fontSize =
+        (Math.random() * 20 + 15) + "px";
+
+        heart.style.pointerEvents = "none";
+        heart.style.userSelect = "none";
+
+        // animación
+        heart.animate([
+            {
+                transform: "translate(0,0) scale(1)",
+                opacity: 1
+            },
+            {
+                transform:
+                `translate(
+                ${(Math.random()-0.5)*120}px,
+                ${-Math.random()*150}px
+                ) scale(1.5)`,
+
+                opacity: 0
+            }
+        ],{
+            duration: 1500,
+            easing: "ease-out"
+        });
+
+        document.body.appendChild(heart);
+
+        // borrar después
+        setTimeout(()=>{
+            heart.remove();
+        },1500);
+    }
+});
+
+// Lluvia de "Love you"
+function crearLoveYou() {
+
+    const text =
+    document.createElement("div");
+
+    text.innerHTML = "Love you";
+
+    text.style.position = "fixed";
+    text.style.color = "red";
+    text.style.fontWeight = "bold";
+    text.style.fontFamily = "Arial";
+    text.style.pointerEvents = "none";
+    text.style.userSelect = "none";
+    text.style.opacity = "0.8";
+    text.style.zIndex = "1";
+
+    // tamaño aleatorio
+    text.style.fontSize =
+    (Math.random() * 18 + 12) + "px";
+
+    const centerX =
+    window.innerWidth / 2;
+
+    const centerY =
+    window.innerHeight / 2;
+
+    const heartZone = 180;
+
+    let x, y;
+
+    do {
+
+        x =
+        Math.random() *
+        window.innerWidth;
+
+        y = -50;
+
+    } while (
+
+        x > centerX - heartZone &&
+        x < centerX + heartZone
+    );
+
+    text.style.left = x + "px";
+    text.style.top = y + "px";
+
+    document.body.appendChild(text);
+
+    const speed =
+    Math.random() * 3 + 2;
+
+    let posY = -50;
+
+    function fall() {
+
+        posY += speed;
+
+        text.style.top =
+        posY + "px";
+
+        // quitar cuando sale
+        if(posY >
+        window.innerHeight + 50){
+
+            text.remove();
+            return;
+        }
+
+        requestAnimationFrame(fall);
+    }
+
+    fall();
+}
+
+// crear muchos continuamente
+setInterval(() => {
+    crearLoveYou();
+}, 250);
+</script>
+
+</body>
+</html>
